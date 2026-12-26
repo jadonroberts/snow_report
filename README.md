@@ -8,10 +8,12 @@ A static conditions page for Cameron Pass, Colorado, rebuilt every morning and s
 - CAIC avalanche danger, problems and forecaster summary for the zone that contains the pass
 - NWS gridded 7-day forecast (temperature, wind chill, wind, gusts, snowfall), forecast periods, alerts and discussion key messages
 - NRCS SNOTEL snow depth, SWE and temperature at five nearby sites
+- CDOT road conditions for CO 14 between County Road 30 and County Road 69 (MP 51–89), with the two MP 63 webcam views (the data behind COtrip)
 
 ## Running it
 ```bash
-uv run snow-report
+uv run snow-report   # build docs/data.json and the Slack post
+uv run pytest        # tests
 ```
 This fetches every source and writes:
 - `docs/data.json`, which the page reads

@@ -54,6 +54,10 @@ def compose(d: dict) -> str:
             changing.append(f"gusts to {max(r['gust_mph'] for r in two)} mph")
         if min(r["wind_chill_f"] for r in two) < -20:
             changing.append(f"wind chills to {min(r['wind_chill_f'] for r in two)}°F")
+    road = d.get("road")
+    if road:
+        extra = "; ".join(a["text"] for a in road.get("alerts") or [] if a["kind"] in ("roadClosures", "chainLaws"))
+        lines.append(f"*CO 14 over Cameron Pass:* {road['condition']}" + (f" — {extra}" if extra else ""))
     for a in d.get("alerts") or []:
         lines.append(f"⚠️ *{a['event']}* — {a['headline']}")
     sn = {r["station"]: r for r in d.get("snotel_now") or []}

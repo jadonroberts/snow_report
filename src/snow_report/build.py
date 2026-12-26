@@ -8,7 +8,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-from . import caic, nws, snotel
+from . import caic, nws, roads, snotel
 from . import config as C
 from .slack import compose
 
@@ -36,6 +36,8 @@ def build() -> dict:
     afd = _try("NWS forecast discussion", nws.discussion_key_messages, errors)
     obs = _try("NWS observations", nws.observations, errors)
     sn = _try("SNOTEL", snotel.readings, errors)
+    road = _try("CDOT road conditions", roads.conditions, errors)
+    cams = _try("CDOT webcams", roads.cameras, errors)
 
     data = {
         "fetched": fetched.strftime("%a %b %-d, %-I:%M %p %Z"),
@@ -52,6 +54,8 @@ def build() -> dict:
         "observations": obs,
         "snotel_now": sn[0] if sn else None,
         "snotel_week": sn[1] if sn else None,
+        "road": road,
+        "webcams": cams,
     }
     DOCS.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)

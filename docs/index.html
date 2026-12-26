@@ -26,37 +26,11 @@ a{color:var(--peri)}
 <body>
 
 <style>
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;max-width:1360px;margin:0 auto;padding:14px;min-height:100vh}
-.side{background:var(--side);border-radius:16px;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:14px;height:calc(100vh - 28px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:0 8px 18px}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none}
-.nav a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:9px 10px;border-radius:9px;margin:2px 0;font-weight:500;min-height:40px}
-.nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
-.nav a:hover{background:#222226}
-.nav a.on{background:#26262b;color:var(--accent)}
-.side .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:0 10px;line-height:1.7}
-.side .foot a{color:var(--mute)}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:8px 10px;border-radius:0 0 14px 14px;margin:-14px -14px 0}.brand{padding:0 8px 0 2px}.brand span.t{display:none}.nav{display:flex;overflow-x:auto;gap:2px}.nav a{white-space:nowrap;padding:8px 10px;min-height:36px}.nav a svg{display:none}.side .foot{display:none}}
+.app{max-width:1360px;margin:0 auto;padding:14px}
+.foot{margin:6px 4px 28px;font-size:13px;color:var(--mute);line-height:1.7}
+.foot a{color:var(--peri)}
 </style>
 <div class="app">
-<aside class="side">
- <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg></span><span class="t">Snow Report</span></div>
- <nav class="nav" aria-label="Sections">
-  <a href="#overview" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/></svg>Overview</a>
-  <a href="#avalanche"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/></svg>Avalanche</a>
-  <a href="#forecast"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5 2A3 3 0 0 1 18 18z"/></svg>Forecast</a>
-  <a href="#snowpack"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Snowpack</a>
-  <a href="#stations"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Stations</a>
- </nav>
- <div class="foot">
-  <a href="https://avalanche.state.co.us/?lat=40.52297&lng=-105.90094">CAIC forecast</a><br>
-  <a href="https://forecast.weather.gov/MapClick.php?lat=40.52297&lon=-105.90094">NWS point forecast</a><br>
-  <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=551">Joe Wright SNOTEL</a><br>
-  <a href="https://www.cotrip.org/travel-alerts">COtrip (CO 14)</a><br><br>
-  Automated summary of public data. Not an avalanche forecast.
- </div>
-</aside>
-
 <main>
 <style>
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
@@ -64,7 +38,6 @@ a{color:var(--peri)}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px}
 .pill svg{width:15px;height:15px;stroke:var(--mute);fill:none;stroke-width:1.8;flex:none}
 .alert{background:#3a1712;color:#ffd9cf;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px}
-@media(max-width:900px){.top{margin-top:14px}}
 </style>
 <div class="top" id="overview">
  <h1>Cameron Pass, CO</h1>
@@ -98,20 +71,18 @@ a{color:var(--peri)}
 .seg button:disabled{opacity:.4;cursor:default}
 .legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:11px;color:var(--mute)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.heat{display:grid;grid-template-columns:64px repeat(8,minmax(0,1fr));gap:5px;align-items:center}
-.heat .rl{font-size:12px;color:var(--mute)}
-.heat .cl{font-size:11px;color:var(--mute);text-align:center}
-.cellx{aspect-ratio:1/1;border-radius:6px;background:var(--cell);max-height:52px}
+.rose svg{display:block;width:100%;max-width:280px;margin:0 auto}
+.rose text{fill:var(--mute);font-size:11px}
 .prob{font-size:13px;margin:14px 0 0;line-height:1.55}
 .prob b{font-weight:600}
 </style>
 <div class="row" id="avalanche">
  <section class="card">
-  <div class="head"><h2>Avalanche problem by aspect &amp; elevation</h2>
+  <div class="head"><h2 id="probtitle">Avalanche problem</h2>
    <div class="seg" role="group" aria-label="Day"><button id="d0" aria-pressed="true">Today</button><button id="d1" aria-pressed="false">Tomorrow</button></div></div>
   <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--low)"></i>Low</span><span><i style="background:var(--mod)"></i>Moderate</span><span><i style="background:var(--con)"></i>Considerable</span><span><i style="background:var(--high)"></i>High</span></div>
-  <div class="heat" id="heat" role="img" aria-label="Grid of avalanche problem aspects by elevation band"></div>
-  <p class="small muted" style="margin:10px 0 0">Hatched squares are the aspects where CAIC lists the problem, colored by that band's danger rating. The line under the other squares shows the band's rating.</p>
+  <div class="rose" id="rose"></div>
+  <p class="small muted" style="margin:10px 0 0">Shaded aspects are where CAIC lists the problem, colored by that band's danger rating: outer ring alpine, middle near treeline, inner below treeline.</p>
   <p class="prob" id="probtext">—</p>
  </section>
  <section class="card">
@@ -123,7 +94,7 @@ a{color:var(--peri)}
 </div>
 
 <style>
-.chart{position:relative;min-height:300px}
+.chart{position:relative;min-height:440px}
 .chart text{fill:var(--mute);font-size:11px}
 .tip{position:absolute;pointer-events:none;background:#2b2b30;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.55;white-space:nowrap;opacity:0;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tip .t{color:var(--mute);font-size:11px;margin-bottom:2px}
@@ -131,11 +102,8 @@ a{color:var(--peri)}
 .tip b{float:right;margin-left:18px}
 </style>
 <section class="card" id="forecast" style="margin-bottom:14px">
- <div class="head"><h2>Mountain forecast, next 7 days</h2>
-  <div class="seg" role="group" aria-label="Chart"><button data-m="temp" aria-pressed="true">Temperature</button><button data-m="wind" aria-pressed="false">Wind</button><button data-m="snow" aria-pressed="false">Snow</button></div></div>
- <div class="legend" id="chartleg" style="margin-bottom:6px"></div>
+ <div class="head"><h2>Mountain forecast, next 7 days</h2><span class="muted small">NWS Boulder gridded forecast at the point, 3-hour steps, local time</span></div>
  <div class="chart" id="chart"></div>
- <p class="small muted" style="margin:6px 0 0">NWS Boulder gridded forecast at the point, 3-hour steps, local time.</p>
 </section>
 
 <style>
@@ -157,6 +125,29 @@ tr:last-child td{border-bottom:0}
 .up{color:var(--accent)}.dn{color:var(--peri)}
 .morebtn{font:inherit;font-size:12px;margin-top:10px;background:var(--cell);color:var(--ink);border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
 </style>
+<style>
+.road{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:18px;align-items:start}
+@media(max-width:1000px){.road{grid-template-columns:1fr}}
+.cond{display:inline-block;font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.25;margin:4px 0 10px}
+.chipr{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 8px;border-radius:6px;background:#2a2a30;color:var(--mute);margin:0 6px 6px 0}
+.rmeta{font-size:13px;color:#d6d6da;line-height:1.6;margin:0 0 8px}
+.ralert{background:#3a1712;color:#ffd9cf;border-radius:8px;padding:7px 10px;font-size:12px;margin:6px 0}
+.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.cam{background:var(--cell);border-radius:10px;overflow:hidden}
+.cam img{display:block;width:100%;aspect-ratio:352/240;object-fit:cover;background:#111}
+.cam .cap{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px}
+.cam .cap span:last-child{color:var(--mute)}
+.stale{color:var(--accent)!important}
+</style>
+<section class="card" id="roads" style="margin-bottom:14px">
+ <div class="head"><h2>Road conditions · CO 14 over Cameron Pass</h2><a class="small" href="https://www.cotrip.org/road-conditions">View on COtrip</a></div>
+ <div class="road">
+  <div id="roadinfo"><p class="muted">—</p></div>
+  <div><div class="cams" id="cams"></div>
+   <p class="small muted" style="margin:8px 0 0">CDOT webcam at MP 63, 1.2 mi west of the pass. Images load live from CDOT when you open this page.</p></div>
+ </div>
+</section>
+
 <div class="row" id="snowpack">
  <section class="card">
   <div class="head"><h2>SNOTEL snowpack</h2><span class="muted small">Depth · 24 h change · past week</span></div>
@@ -174,7 +165,10 @@ tr:last-child td{border-bottom:0}
  <div class="head"><h2>Valley stations</h2><span class="muted small">Latest NWS observations, far below the pass: wind and trend only</span></div>
  <div class="scroll"><table><thead><tr><th>Station</th><th class="n">Elev ft</th><th>Time</th><th class="n">Temp °F</th><th class="n">Wind mph</th><th class="n">Gust mph</th><th>Sky</th></tr></thead><tbody id="obs"></tbody></table></div>
 </section>
-<p class="small muted" style="margin:0 4px 20px">Sources: CAIC, NWS Boulder, NRCS SNOTEL. Refreshed every morning at 5:45 MT. An automated summary of public data, not an avalanche forecast; it can be out of date or wrong.</p>
+<footer class="foot">
+ <p><b style="color:var(--ink)">Live sources:</b> <a href="https://avalanche.state.co.us/?lat=40.52297&lng=-105.90094">CAIC</a> · <a href="https://forecast.weather.gov/MapClick.php?lat=40.52297&lon=-105.90094">NWS point forecast</a> · <a href="https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD">NWS Boulder discussion</a> · <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=551">Joe Wright SNOTEL</a> · <a href="https://www.cotrip.org/road-conditions">COtrip road conditions</a></p>
+ <p>Refreshed every morning at 5:45 MT. An automated summary of public data, not an avalanche forecast; it can be out of date or wrong. Always read the full CAIC forecast before travelling in avalanche terrain.</p>
+</footer>
 </main>
 </div>
 
@@ -188,7 +182,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e};
 const P=d3.utcParse('%Y-%m-%dT%H:%M');
 const set=(id,v)=>{$(id).textContent=v};
-let mode='temp',grid=null;
+let grid=null;
 
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
  set('fetched',D.fetched);
@@ -198,6 +192,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
  grid=D.nws_grid;
  kpis(D);avalanche(D);
  if(grid)chart();else $('chart').append(el('p',{className:'err',textContent:"Couldn't load the NWS forecast."}));
+ road(D.road,D.fetched_iso);cams(D.webcams,D.fetched_iso);
  tiles(D.snotel_now,D.snotel_week);periods(D.nws_periods);obs(D.observations);
  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>grid&&chart(),200)});
 }).catch(e=>{$('banners').append(el('div',{className:'alert',textContent:"Couldn't load today's data."}));console.error(e)});
@@ -217,16 +212,20 @@ function kpis(D){
 }
 
 function avalanche(D){
- const av=D.avalanche;if(!av){$('heat').append(el('p',{className:'err',textContent:"Couldn't load the CAIC forecast."}));return}
+ const av=D.avalanche;if(!av){$('rose').append(el('p',{className:'err',textContent:"Couldn't load the CAIC forecast."}));return}
  set('summary',av.summary||'—');set('issued','Issued '+av.issued);
  if(D.afd&&D.afd.key_messages.length){const ul=el('ul',{style:'margin:6px 0 0;padding-left:18px;color:#d6d6da;font-size:13px;line-height:1.6'});D.afd.key_messages.forEach(m=>ul.append(el('li',{textContent:m})));
   $('afd').append(el('div',{className:'small muted',textContent:'NWS key messages · '+D.afd.issued}),ul)}
- const draw=i=>{const day=av.danger[i]||av.danger[0],probs=av.problems.filter(p=>p.day===day.day),h=$('heat');h.replaceChildren(el('span'));
-  ASP.forEach(a=>h.append(el('span',{className:'cl',textContent:a})));
-  [['Alpine','alp'],['Treeline','tln'],['Below','btl']].forEach(([lab,k])=>{h.append(el('span',{className:'rl',textContent:lab}));
-   ASP.forEach(a=>{const hit=probs.some(p=>(p['aspects_'+k]||'').split(' ').includes(a)),c=el('span',{className:'cellx',title:`${lab} ${a}: ${hit?'problem aspect · ':''}${day[k]}`});
-    if(hit)c.style.background=`repeating-linear-gradient(135deg,${DCOL[day[k]]} 0 5px,color-mix(in srgb,${DCOL[day[k]]} 70%,#000) 5px 7px)`;
-    else c.style.boxShadow=`inset 0 -3px 0 color-mix(in srgb,${DCOL[day[k]]} 55%,transparent)`;h.append(c)})});
+ const draw=i=>{const day=av.danger[i]||av.danger[0],probs=av.problems.filter(p=>p.day===day.day),host=$('rose');host.replaceChildren();
+  const real=probs.filter(p=>p.problem!=='None listed');$('probtitle').textContent='Avalanche problem'+(real.length?': '+[...new Set(real.map(p=>p.problem))].join(', '):'');
+  const bands=[['alp',78,108,'Alpine'],['tln',50,76,'Treeline'],['btl',22,48,'Below treeline']];
+  const svg=d3.select(host).append('svg').attr('viewBox','-124 -124 248 248').attr('role','img').attr('aria-label',`${day.day}: problem aspects — `+bands.map(([k,,,l])=>`${l} ${[...new Set(probs.flatMap(p=>(p['aspects_'+k]||'').split(' ').filter(Boolean)))].join(' ')||'none'}`).join('; '));
+  const arc=d3.arc().padAngle(.02).cornerRadius(3);
+  ASP.forEach((a,j)=>{const a0=(j-.5)*Math.PI/4,a1=(j+.5)*Math.PI/4;
+   bands.forEach(([k,ri,ro,l])=>{const hit=probs.some(p=>(p['aspects_'+k]||'').split(' ').includes(a));
+    svg.append('path').attr('d',arc({innerRadius:ri,outerRadius:ro,startAngle:a0,endAngle:a1})).style('fill',hit?DCOL[day[k]]:'var(--cell)').append('title').text(`${l} ${a}: ${hit?'problem aspect · ':''}${day[k]}`)});
+   svg.append('text').attr('x',Math.sin(j*Math.PI/4)*117).attr('y',-Math.cos(j*Math.PI/4)*117+4).attr('text-anchor','middle').text(a)});
+  svg.append('circle').attr('r',19).style('fill','var(--card)');
   const pt=$('probtext');pt.replaceChildren(el('b',{textContent:day.day+': '}));
   if(!probs.length||probs[0].problem==='None listed')pt.append('no avalanche problem listed.');
   else probs.forEach((p,j)=>pt.append(`${j?' · ':''}${p.problem}, ${p.likelihood.toLowerCase()}, size ${p.size}.`));
@@ -234,31 +233,54 @@ function avalanche(D){
  $('d0').onclick=()=>draw(0);$('d1').onclick=()=>draw(1);if(av.danger.length<2)$('d1').disabled=true;draw(0);
 }
 
-document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));grid&&chart()}));
 function chart(){
  const host=$('chart');host.replaceChildren();const rows=grid.map(r=>({...r,t:P(r.time)}));
- const S={temp:[['temp_f','Temperature','var(--accent)','°F'],['wind_chill_f','Wind chill','var(--peri)','°F']],wind:[['gust_mph','Gusts','var(--accent)',' mph'],['wind_mph','Sustained wind','var(--peri)',' mph']],snow:[['snow_in','New snow per 3 h','var(--peri)',' in']]}[mode];
- $('chartleg').replaceChildren(...S.map(([,n,c])=>el('span',{},[el('i',{style:`background:${c}`}),n])));
- const W=host.clientWidth,H=300,m={l:40,r:14,t:12,b:26};
+ const W=host.clientWidth,m={l:40,r:14},ph=[150,110,90],gap=34,H=ph.reduce((a,c)=>a+c)+gap*3+14;
  const x=d3.scaleUtc().domain(d3.extent(rows,r=>r.t)).range([m.l,W-m.r]);
- const vals=rows.flatMap(r=>S.map(s=>r[s[0]]));
- const y=d3.scaleLinear().domain(mode==='temp'?d3.extent(vals):[0,Math.max(mode==='snow'?1:10,d3.max(vals))]).nice().range([H-m.b,m.t]);
- const svg=d3.select(host).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`7-day forecast chart: ${S.map(s=>s[1]).join(' and ')}`);
- svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(v=>mode==='temp'?v+'°':v)).call(a=>{a.select('.domain').remove();a.selectAll('line').style('stroke','#2a2a2f')});
- svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(d3.utcDay.every(W<560?2:1)).tickFormat(d3.utcFormat('%a %-d')).tickSize(0).tickPadding(10)).call(a=>a.select('.domain').remove());
- if(mode==='temp'&&y.domain()[0]<0)svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(0)).attr('y2',y(0)).style('stroke','#4a4a52').style('stroke-dasharray','3 4');
- if(mode==='snow'){const bw=Math.max(2,(W-m.l-m.r)/rows.length-2);svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.t)-bw/2).attr('width',bw).attr('y',r=>y(r.snow_in)).attr('height',r=>y(0)-y(r.snow_in)).attr('rx',2).style('fill','var(--peri)')}
- else S.forEach(([k,,c])=>svg.append('path').datum(rows).attr('d',d3.line().curve(d3.curveMonotoneX).x(r=>x(r.t)).y(r=>y(r[k]))).style('fill','none').style('stroke',c).style('stroke-width',2.2));
- const rule=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).style('stroke','#6a6a73').style('stroke-dasharray','3 3').style('opacity',0);
- const dots=S.map(([,,c])=>svg.append('circle').attr('r',4.5).style('fill',c).style('stroke','#1b1b1e').style('stroke-width',2).style('opacity',0));
+ const svg=d3.select(host).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Temperature, wind and snowfall forecast for the next week');
+ let y0=24;const panel=(h,dom,title,keys)=>{const y=d3.scaleLinear().domain(dom).nice().range([y0+h,y0]);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r))).call(a=>{a.select('.domain').remove();a.selectAll('line').style('stroke','#2a2a2f')});
+  const g=svg.append('g').attr('transform',`translate(${m.l},${y0-10})`);g.append('text').text(title).style('font-weight',600).style('fill','var(--ink)').style('font-size','12px');
+  let lx=g.select('text').node().getComputedTextLength()+16;keys.forEach(([n,c,dash])=>{g.append('line').attr('x1',lx).attr('x2',lx+14).attr('y1',-4).attr('y2',-4).style('stroke',c).style('stroke-width',dash==='bar'?7:2).style('stroke-dasharray',dash&&dash!=='bar'?'4 3':null);const t=g.append('text').attr('x',lx+19).text(n);lx+=t.node().getComputedTextLength()+33});
+  y0+=h+gap;return y};
+ const yT=panel(ph[0],[d3.min(rows,r=>r.wind_chill_f),d3.max(rows,r=>r.temp_f)],'Temperature, °F',[['Temperature','var(--accent)'],['Wind chill','var(--peri)',1]]);
+ if(yT.domain()[0]<0)svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',yT(0)).attr('y2',yT(0)).style('stroke','#4a4a52').style('stroke-dasharray','3 4');
+ const line=(y,k)=>d3.line().x(r=>x(r.t)).y(r=>y(r[k]));
+ svg.append('path').datum(rows).attr('d',line(yT,'temp_f')).style('fill','none').style('stroke','var(--accent)').style('stroke-width',2.2);
+ svg.append('path').datum(rows).attr('d',line(yT,'wind_chill_f')).style('fill','none').style('stroke','var(--peri)').style('stroke-width',1.8).style('stroke-dasharray','4 3');
+ const bw=Math.max(2,(W-m.l-m.r)/rows.length-2);
+ const yW=panel(ph[1],[0,Math.max(10,d3.max(rows,r=>r.gust_mph))],'Wind, mph',[['Sustained','var(--teal)'],['Gusts','color-mix(in srgb,var(--teal) 35%,transparent)','bar']]);
+ svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.t)-bw/2).attr('width',bw).attr('y',r=>yW(r.gust_mph)).attr('height',r=>yW(0)-yW(r.gust_mph)).attr('rx',2).style('fill','color-mix(in srgb,var(--teal) 30%,transparent)');
+ svg.append('path').datum(rows).attr('d',line(yW,'wind_mph')).style('fill','none').style('stroke','var(--teal)').style('stroke-width',2.2);
+ const yS=panel(ph[2],[0,Math.max(1,d3.max(rows,r=>r.snow_in))],'Snowfall per 3 h, inches',[]);
+ svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.t)-bw/2).attr('width',bw).attr('y',r=>yS(r.snow_in)).attr('height',r=>yS(0)-yS(r.snow_in)).attr('rx',2).style('fill','var(--peri)');
+ svg.append('g').attr('transform',`translate(0,${y0-gap+4})`).call(d3.axisBottom(x).ticks(d3.utcDay.every(W<560?2:1)).tickFormat(d3.utcFormat('%a %-d')).tickSize(0).tickPadding(8)).call(a=>a.select('.domain').remove());
+ svg.append('g').selectAll('line').data(d3.utcDay.range(...x.domain())).join('line').attr('x1',x).attr('x2',x).attr('y1',20).attr('y2',y0-gap).style('stroke','#2a2a2f');
+ const rule=svg.append('line').attr('y1',20).attr('y2',y0-gap).style('stroke','#6a6a73').style('stroke-dasharray','3 3').style('opacity',0);
  const tip=d3.select(host).append('div').attr('class','tip'),f=d3.utcFormat('%a %b %-d, %-I %p');
  svg.on('pointermove',e=>{const [mx]=d3.pointer(e),r=rows[d3.minIndex(rows,q=>Math.abs(x(q.t)-mx))];rule.attr('x1',x(r.t)).attr('x2',x(r.t)).style('opacity',1);
-  dots.forEach((d,i)=>mode==='snow'?d.style('opacity',0):d.attr('cx',x(r.t)).attr('cy',y(r[S[i][0]])).style('opacity',1));
-  tip.text('').style('opacity',1).style('left',Math.min(W-200,Math.max(0,x(r.t)+12))+'px').style('top','30px');
-  tip.append('div').attr('class','t').text(f(r.t));S.forEach(([k,n,c,u])=>{const d=tip.append('div');d.append('i').style('background',c);d.append('span').text(n);d.append('b').text(r[k]+u)});
-  if(mode==='wind')tip.append('div').attr('class','t').text(`From ${r.wind_dir_deg??'—'}°`)});
- svg.on('pointerleave',()=>{rule.style('opacity',0);dots.forEach(d=>d.style('opacity',0));tip.style('opacity',0)});
+  tip.text('').style('opacity',1).style('left',Math.min(W-210,Math.max(0,x(r.t)+12))+'px').style('top','30px');tip.append('div').attr('class','t').text(f(r.t));
+  [['Temperature','var(--accent)',r.temp_f+'°F'],['Wind chill','var(--peri)',r.wind_chill_f+'°F'],['Wind','var(--teal)',`${r.wind_mph} G${r.gust_mph} mph`],['New snow','var(--peri)',r.snow_in+' in']].forEach(([n,c,v])=>{const d=tip.append('div');d.append('i').style('background',c);d.append('span').text(n);d.append('b').text(v)});
+  tip.append('div').attr('class','t').text(`Wind from ${r.wind_dir_deg??'—'}° · precip ${r.precip_pct}% · sky ${r.sky_pct??'—'}%`)});
+ svg.on('pointerleave',()=>{rule.style('opacity',0);tip.style('opacity',0)});
 }
+
+const fmtT=iso=>d3.utcFormat('%a %b %-d, %-I:%M %p')(P(iso));
+function road(r,ref){const h=$('roadinfo');h.replaceChildren();if(!r){h.append(el('p',{className:'err',textContent:"Couldn't reach CDOT road conditions this morning. Check COtrip directly."}));return}
+ const bad=/snow|ic[ey]|closed|slush|packed/i.test(r.condition);
+ h.append(el('div',{className:'small muted',textContent:r.segment_name?`${r.segment_name} segment`:'Road segment'}),el('div',{className:'cond',textContent:r.condition,style:`color:${bad?'var(--accent)':'var(--teal)'}`}));
+ const chips=el('div');[r.mile_points?`MP ${r.mile_points[0]}–${r.mile_points[1]}`:null,r.updated?'Updated '+fmtT(r.updated):null].filter(Boolean).forEach(t=>chips.append(el('span',{className:'chipr',textContent:t})));h.append(chips);
+ h.append(el('p',{className:'rmeta',textContent:r.segment}));
+ if(r.weather)h.append(el('p',{className:'rmeta',textContent:'CDOT forecast: '+r.weather}));
+ (r.alerts||[]).forEach(a=>h.append(el('div',{className:'ralert',textContent:a.text})));
+ if(!(r.alerts||[]).length)h.append(el('p',{className:'small muted',textContent:'No closures, chain laws or restrictions listed for this stretch.'}))}
+function cams(v,ref){const h=$('cams');h.replaceChildren();if(!v){h.append(el('p',{className:'err',textContent:"Couldn't reach the CDOT webcams this morning."}));return}
+ const bust=Math.floor(Date.now()/6e4);
+ v.forEach(c=>{const img=el('img',{alt:`${c.camera}, ${c.view}`,loading:'lazy',src:c.url+(c.url.includes('?')?'&':'?')+'t='+bust});
+  const old=c.image_time&&(new Date(ref)-new Date(c.image_time+ref.slice(16)))/36e5>6;
+  const when=el('span',{className:old?'stale':'',textContent:c.image_time?(old?'Last image ':'')+fmtT(c.image_time):''});
+  img.onerror=()=>{img.replaceWith(el('div',{className:'muted small',textContent:'Image unavailable',style:'aspect-ratio:352/240;display:grid;place-items:center'}))};
+  h.append(el('figure',{className:'cam',style:'margin:0'},[img,el('figcaption',{className:'cap'},[el('span',{textContent:c.view}),when])]))})}
 
 function tiles(now,week){const h=$('tiles');if(!now){h.append(el('p',{className:'err',textContent:"Couldn't load SNOTEL."}));return}
  const byS=d3.group((week||[]).filter(r=>r.depth_in!=null),r=>r.station);
@@ -284,9 +306,6 @@ function obs(rows){const tb=$('obs');if(!rows){tb.append(el('tr',{},[el('td',{cl
  rows.forEach(r=>tb.append(el('tr',{},[el('td',{textContent:r.name}),el('td',{className:'n',textContent:r.elev_ft.toLocaleString()}),el('td',{className:'muted',textContent:r.time.slice(11)}),
   ...['temp_f','wind_mph','gust_mph'].map(k=>el('td',{className:'n',textContent:r[k]??'—'})),el('td',{className:'muted',textContent:r.sky})])))}
 
-const secs=[...document.querySelectorAll('.nav a')].map(a=>[a,document.querySelector(a.getAttribute('href'))]);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)secs.forEach(([a,s])=>a.classList.toggle('on',s===e.target))}),{rootMargin:'-30% 0px -60% 0px'});
-secs.forEach(([,s])=>s&&io.observe(s));
 }
 </script>
 </body>
