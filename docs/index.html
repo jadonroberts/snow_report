@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cameron Pass conditions</title>
+<meta name="description" content="Daily avalanche, weather and snowpack conditions for Cameron Pass, Colorado: CAIC danger, NWS forecast, SNOTEL readings and a terrain map.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0c1417);--panel:light-dark(#fff,#132126);--ink:light-dark(#10232a,#e6eff1);--mute:light-dark(#566a71,#93a8ae);--line:light-dark(#dbe4e7,#22363c);--deep:#0e3a46;--ice:#d9f1f5;--low:#4fae4a;--mod:#f2d600;--con:#f7941e;--high:#e3242b;--c1:#1d7fa6;--c2:#7b61c9;--c3:#3a8f5d;--c4:#4a8fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+a{color:var(--c1)}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 6px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:16px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.n{text-align:right}
+.err{color:var(--high);font-size:14px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.4;white-space:nowrap;opacity:0}
+svg text{fill:var(--mute);font-size:11px}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#fff;padding:28px 0 26px}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px}
+.lead{font-size:18px;max-width:68ch;margin:0 0 8px;color:var(--ice)}
+.lead b{color:#fff}
+.meta{font-size:13px;color:#9cc3cc;margin:0}
+.warn{background:#5b1d1d;color:#ffe3e3;border-radius:8px;padding:8px 12px;margin-top:12px;font-size:14px}
+</style>
+<header class="hero"><div class="wrap">
+ <h1>Cameron Pass conditions</h1>
+ <p class="lead" id="lead">Loading today's forecast…</p>
+ <p class="meta">Updated <span id="fetched">—</span> for 40.523, −105.901 (11,240 ft). Refreshed every morning at 5:45. Always read the full <a id="caic-link" style="color:#fff" href="https://avalanche.state.co.us/?lat=40.52297&lng=-105.90094">CAIC forecast</a> before travelling in avalanche terrain.</p>
+ <div id="errors"></div>
+</div></header>
+
+<style>
+.pyr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.band{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.bl{width:56px;flex:none;color:var(--mute);font-size:12px}
+.chip{flex:1;padding:5px 6px;font-size:13px;border-radius:5px;font-weight:600;color:#111;text-align:center;background:var(--line)}
+.rose svg{display:block;max-width:230px;margin:0 auto}
+.summary{font-size:15px;max-width:70ch}
+</style>
+<main class="wrap">
+<div class="grid">
+ <section class="card" id="danger"><h2>Avalanche danger</h2><p class="sub">CAIC Front Range zone · issued <span id="caic-issued">—</span></p>
+  <div class="pyr" id="pyr"></div>
+  <p class="sub" style="margin-top:12px">The second day is CAIC's outlook and often changes in the next forecast.</p></section>
+ <section class="card" id="problem"><h2 id="prob-title">Avalanche problem</h2><p class="sub" id="prob-sub">Shaded aspects: outer ring alpine, middle near treeline, inner below treeline.</p><div class="rose" id="rose"></div></section>
+ <section class="card" id="summary"><h2>Forecaster summary</h2><p class="summary" id="summary-text">—</p><p class="sub">From the CAIC forecast. <a id="caic-link2" href="https://avalanche.state.co.us/?lat=40.52297&lng=-105.90094">Read the full forecast and discussion</a>.</p></section>
+</div>
+
+<style>
+#map{height:min(70vh,560px);border-radius:8px;background:var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:14px}
+.ctl label{display:flex;gap:6px;align-items:center;min-height:36px}
+.ctl input{width:18px;height:18px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+.read{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
+.leaflet-tooltip.pk{background:transparent;border:0;box-shadow:none;font-weight:600;color:#222;text-shadow:0 0 3px #fff,0 0 3px #fff}
+</style>
+<section class="card" id="terrain">
+ <h2>Terrain around the pass</h2>
+ <p class="sub">Topo base map with slope-angle shading. Hover or tap for elevation, slope and aspect. The red star is the forecast point; teal dots are SNOTEL sites; the dashed blue line is the CAIC zone edge.</p>
+ <div class="ctl">
+  <label><input type="checkbox" id="l-slope" checked> Slope ≥ 30°</label>
+  <label><input type="checkbox" id="l-prob"> Today's problem terrain</label>
+ </div>
+ <div id="map" role="region" aria-label="Terrain map of the Cameron Pass area"></div>
+ <div class="read" id="read">Hover the map for elevation, slope and aspect.</div>
+ <div class="leg"><span><i style="background:#f6d743"></i>30–35°</span><span><i style="background:#f08c2a"></i>35–45°</span><span><i style="background:#d7263d"></i>45°+</span><span><i style="background:#7b3fe4"></i>Today's problem aspect &amp; band, ≥ 25°</span></div>
+ <p class="sub" style="margin-top:8px">Slope comes from a ~120 m elevation grid, which smooths short steep pitches: real terrain is steeper than shown in places, so use it to orient, not to pick lines. Problem terrain assumes treeline at roughly 10,600–11,400 ft. Base map © OpenStreetMap contributors, SRTM | style © OpenTopoMap (CC-BY-SA).</p>
+</section>
+
+<style>.chart{position:relative;min-height:440px}.periods{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.per{flex:0 0 175px;scroll-snap-align:start;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}.per b{display:block}.per .t{font-family:"Inter Tight",sans-serif;font-size:28px;line-height:1.1}.per .m{color:var(--mute)}</style>
+<section class="card" id="weather" style="margin-top:16px">
+ <h2>Mountain forecast, next 7 days</h2>
+ <p class="sub">NWS Boulder gridded forecast at the point, 3-hour steps, local time.</p>
+ <div id="alerts"></div>
+ <div class="chart" id="wx"></div>
+ <h2 style="margin-top:16px">Period by period</h2>
+ <div class="periods" id="periods"></div>
+ <div id="afd" style="margin-top:14px"></div>
+</section>
+
+<div class="grid">
+ <section class="card" id="snotel"><h2>SNOTEL snowpack</h2><p class="sub">Latest hourly readings. % of median compares snow water equivalent with the 1991–2020 median for the date.</p>
+  <div class="scroll"><table><thead><tr><th>Station</th><th class="n">Elev ft</th><th class="n">Depth in</th><th class="n">24 h</th><th class="n">7 days</th><th class="n">SWE % med</th><th class="n">Temp °F</th></tr></thead><tbody id="sn-body"></tbody></table></div></section>
+ <section class="card" id="depth"><h2>Snow depth, past week</h2><p class="sub">Inches, every 6 hours.</p><div class="chart" style="min-height:240px" id="depthchart"></div></section>
+</div>
+
+<section class="card" id="obs"><h2>Nearby airport observations</h2><p class="sub">Valley stations far below the pass: useful for wind and trend only.</p>
+ <div class="scroll"><table><thead><tr><th>Station</th><th class="n">Elev ft</th><th>Time</th><th class="n">Temp °F</th><th class="n">Wind</th><th class="n">Gust</th><th>Sky</th></tr></thead><tbody id="obs-body"></tbody></table></div></section>
+
+<footer style="margin:24px 0 40px;font-size:14px;color:var(--mute)">
+ <p><b>Live sources:</b> <a href="https://avalanche.state.co.us/?lat=40.52297&lng=-105.90094">CAIC</a> · <a href="https://forecast.weather.gov/MapClick.php?lat=40.52297&lon=-105.90094">NWS point forecast</a> · <a href="https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD">NWS Boulder discussion</a> · <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=551">Joe Wright SNOTEL</a> · <a href="https://www.cotrip.org/travel-alerts">COtrip (CO 14)</a></p>
+ <p>An automated summary of public data. It is not an avalanche forecast and can be out of date or wrong.</p>
+</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const COL={Low:'var(--low)',Moderate:'var(--mod)',Considerable:'var(--con)',High:'var(--high)',Extreme:'#222'};
+const $=id=>document.getElementById(id);
+const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e};
+const fail=(id,what)=>{$(id).replaceChildren(el('p',{className:'err',textContent:`Couldn't load ${what} this morning.`}))};
+const P=d3.utcParse('%Y-%m-%dT%H:%M');
+
+Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>r.json()),fetch('terrain.json').then(r=>r.json())]).then(([D,T])=>{
+ $('fetched').textContent=D.fetched;
+ Object.keys(D.errors||{}).forEach(n=>$('errors').append(el('div',{className:'warn',textContent:`⚠️ Couldn't reach ${n} this morning; check it directly before going out.`})));
+ const av=D.avalanche,grid=D.nws_grid;
+ // lead
+ const lead=$('lead');lead.textContent='';
+ if(av){const t=av.danger[0],p=av.problems[0];lead.append('CAIC rates the alpine ',el('b',{textContent:t.alp}),` today (${p.problem.toLowerCase()}${p.likelihood?', '+p.likelihood.toLowerCase():''}). `)}
+ if(grid){const s=d3.sum(grid,r=>r.snow_in),w=d3.min(grid,r=>r.wind_chill_f);lead.append('NWS expects about ',el('b',{textContent:s.toFixed(1)+' in.'}),' of new snow over the next week, with wind chills as low as ',el('b',{textContent:w+'°F'}),'.')}
+ // danger
+ if(av){$('caic-issued').textContent=av.issued;
+  av.danger.forEach(d=>{const col=el('div',{},[el('p',{className:'sub',textContent:d.day})]);
+   [['Alpine','alp'],['Treeline','tln'],['Below','btl']].forEach(([l,k])=>{const c=el('span',{className:'chip',textContent:d[k]});c.style.background=COL[d[k]]||'';col.append(el('div',{className:'band'},[el('span',{className:'bl',textContent:l}),c]))});
+   $('pyr').append(col)});
+  const today=av.problems.filter(p=>p.day===av.danger[0].day);
+  $('prob-title').textContent='Avalanche problem: '+today.map(p=>p.problem).join(', ');
+  const p=today[0];if(p.problem!=='None listed')$('prob-sub').textContent=`Today: ${p.likelihood.toLowerCase()}, size ${p.size}. Shaded aspects: outer ring alpine, middle near treeline, inner below treeline.`;
+  rose(p);$('summary-text').textContent=av.summary||'—';
+ }else{fail('pyr','the CAIC forecast');$('summary-text').textContent='—'}
+ map(T,D);
+ if(grid)wx(grid);else fail('wx','the NWS forecast');
+ periods(D.nws_periods);
+ (D.alerts||[]).forEach(a=>$('alerts').append(el('div',{className:'warn',textContent:`⚠️ ${a.event}: ${a.headline}`})));
+ if(D.afd&&D.afd.key_messages.length){const ul=el('ul');D.afd.key_messages.forEach(m=>ul.append(el('li',{textContent:m})));$('afd').append(el('h2',{textContent:'NWS key messages'}),el('p',{className:'sub',textContent:'NWS Boulder forecast discussion, issued '+D.afd.issued}),ul)}
+ table('sn-body',D.snotel_now,[['station'],['elev_ft',1,v=>v.toLocaleString()],['depth_in',1],['depth_change_24h',1,v=>(v>0?'+':'')+v],['depth_change_7d',1,v=>(v>0?'+':'')+v],['swe_pct_median',1,v=>v+'%'],['temp_f',1,v=>Math.round(v)]],'SNOTEL');
+ table('obs-body',D.observations,[['name'],['elev_ft',1,v=>v.toLocaleString()],['time',0,v=>v.slice(11)],['temp_f',1],['wind_mph',1],['gust_mph',1],['sky']],'observations');
+ if(D.snotel_week)depth(D.snotel_week);
+ let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(grid)wx(grid);if(D.snotel_week)depth(D.snotel_week)},200)});
+}).catch(e=>{$('lead').textContent="Couldn't load today's data.";console.error(e)});
+
+function table(id,rows,cols,what){const tb=$(id);if(!rows){tb.append(el('tr',{},[el('td',{className:'err',colSpan:cols.length,textContent:`Couldn't load ${what}.`})]));return}
+ rows.forEach(r=>{const tr=el('tr');cols.forEach(([k,n,f])=>tr.append(el('td',{className:n?'n':'',textContent:r[k]==null?'—':f?f(r[k]):r[k]})));tb.append(tr)})}
+
+function rose(p){const A=['N','NE','E','SE','S','SW','W','NW'],sets=[[p.aspects_alp,74,100],[p.aspects_tln,48,72],[p.aspects_btl,24,46]].map(([s,a,b])=>[(s||'').split(' '),a,b]);
+ const s=d3.select('#rose').append('svg').attr('viewBox','-114 -114 228 228').attr('role','img').attr('aria-label',`Problem aspects: alpine ${p.aspects_alp||'none'}; treeline ${p.aspects_tln||'none'}; below treeline ${p.aspects_btl||'none'}`);
+ const arc=d3.arc();A.forEach((a,i)=>{const a0=(i-.5)*Math.PI/4,a1=(i+.5)*Math.PI/4;
+  sets.forEach(([set,ri,ro])=>s.append('path').attr('d',arc({innerRadius:ri,outerRadius:ro,startAngle:a0,endAngle:a1})).style('fill',set.includes(a)?'var(--con)':'var(--bg)').style('stroke','var(--line)'));
+  s.append('text').attr('x',Math.sin(i*Math.PI/4)*108).attr('y',-Math.cos(i*Math.PI/4)*108+4).attr('text-anchor','middle').text(a)})}
+
+function map(T,D){
+ const b=T.bbox,C=T.cols,R=T.rows,raw=atob(T.elev_b64),E=new Float32Array(C*R);for(let i=0;i<E.length;i++)E[i]=T.elev_base_m+raw.charCodeAt(i)*T.elev_step_m;
+ const dx=(b.east-b.west)/C*111320*Math.cos(40.52*Math.PI/180),dy=(b.north-b.south)/R*111320,S=new Float32Array(C*R),Asp=new Float32Array(C*R);
+ const g=(x,y)=>E[Math.max(0,Math.min(R-1,y))*C+Math.max(0,Math.min(C-1,x))];
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++){const ex=(g(x+1,y)-g(x-1,y))/(2*dx),ey=(g(x,y-1)-g(x,y+1))/(2*dy),i=y*C+x;S[i]=Math.atan(Math.hypot(ex,ey))*180/Math.PI;Asp[i]=(Math.atan2(-ex,-ey)*180/Math.PI+360)%360}
+ const dirs=['N','NE','E','SE','S','SW','W','NW'],asp=a=>dirs[Math.round(a/45)%8];
+ const m=L.map('map',{scrollWheelZoom:false}).fitBounds([[b.south,b.west],[b.north,b.east]]);
+ L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)'}).addTo(m);
+ m.on('focus',()=>m.scrollWheelZoom.enable());
+ const prob=D.avalanche&&D.avalanche.problems[0];
+ const overlay=(fn)=>{const cv=document.createElement('canvas');cv.width=C;cv.height=R;const c=cv.getContext('2d'),im=c.createImageData(C,R);
+  for(let i=0;i<C*R;i++){const o=fn(i);if(o)im.data.set(o,i*4)}c.putImageData(im,0,0);return L.imageOverlay(cv.toDataURL(),[[b.south,b.west],[b.north,b.east]],{opacity:.6,className:'px'})};
+ const slope=overlay(i=>{const s=S[i];return s>=45?[215,38,61,230]:s>=35?[240,140,42,210]:s>=30?[246,215,67,200]:null});
+ const probL=overlay(i=>{if(!prob||S[i]<25)return null;const ft=E[i]*3.281,set=ft>=11400?prob.aspects_alp:ft>=10600?prob.aspects_tln:prob.aspects_btl;return (set||'').split(' ').includes(asp(Asp[i]))?[123,63,228,210]:null});
+ const tog=(box,layer)=>{const f=()=>box.checked?layer.addTo(m):layer.remove();box.addEventListener('change',f);f()};
+ tog($('l-slope'),slope);tog($('l-prob'),probL);
+ if(D.avalanche&&D.avalanche.zone)L.geoJSON(D.avalanche.zone,{style:{color:'#2b6cb0',weight:2.5,dashArray:'6 4',fill:false},interactive:false}).addTo(m);
+ const star=L.divIcon({className:'',html:'<svg width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 2.9-3.1 9.5-3.1 4.3 1.2 6.2 8.1 0 4 -6.2 8.1 -4.3 1.2 -9.5-3.1 -2.9-3.1Z" fill="#e3242b" stroke="#fff" stroke-width="1.5"/></svg>',iconSize:[22,22],iconAnchor:[11,11]});
+ L.marker([D.point.lat,D.point.lon],{icon:star,title:'Forecast point'}).addTo(m);
+ (D.snotel_now||[]).forEach(s=>L.circleMarker([s.lat,s.lon],{radius:7,color:'#fff',weight:2,fillColor:'#0b7a75',fillOpacity:1}).bindPopup(`<b>${s.station} SNOTEL</b><br>${s.depth_in??'—'}" depth · SWE ${s.swe_pct_median??'—'}% of median`).addTo(m));
+ const read=$('read');
+ const show=e=>{const {lat,lng}=e.latlng,gx=Math.floor((lng-b.west)/(b.east-b.west)*C),gy=Math.floor((b.north-lat)/(b.north-b.south)*R);
+  if(gx<0||gy<0||gx>=C||gy>=R){read.textContent='Outside the elevation grid.';return}const i=gy*C+gx;
+  read.textContent=`${Math.round(E[i]*3.281).toLocaleString()} ft · slope ~${Math.round(S[i])}° · faces ${asp(Asp[i])} · ${lat.toFixed(4)}, ${lng.toFixed(4)}`};
+ m.on('mousemove',show);m.on('click',show);
+}
+
+function wx(rows){
+ const host=$('wx');host.replaceChildren();rows=rows.map(r=>({...r,t:P(r.time)}));
+ const W=host.clientWidth,m={l:38,r:12},ph=[150,110,90],gap=28,H=ph.reduce((a,c)=>a+c)+gap*3+20;
+ const x=d3.scaleUtc().domain(d3.extent(rows,r=>r.t)).range([m.l,W-m.r]);
+ const svg=d3.select(host).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Temperature, wind and snowfall forecast for the next week');
+ let y0=16;const panel=(h,dom,title)=>{const y=d3.scaleLinear().domain(dom).nice().range([y0+h,y0]);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r))).call(a=>{a.select('.domain').remove();a.selectAll('line').style('stroke','var(--line)')});
+  svg.append('text').attr('x',m.l).attr('y',y0-5).text(title).style('font-weight',600);y0+=h+gap;return y};
+ const yT=panel(ph[0],[d3.min(rows,r=>r.wind_chill_f),d3.max(rows,r=>r.temp_f)],'Temperature and wind chill (dashed), °F');
+ svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',yT(0)).attr('y2',yT(0)).style('stroke','var(--mute)').style('stroke-dasharray','2 3');
+ const line=(y,k)=>d3.line().x(r=>x(r.t)).y(r=>y(r[k]));
+ svg.append('path').datum(rows).attr('d',line(yT,'temp_f')).style('fill','none').style('stroke','var(--c1)').style('stroke-width',2);
+ svg.append('path').datum(rows).attr('d',line(yT,'wind_chill_f')).style('fill','none').style('stroke','var(--c2)').style('stroke-width',1.6).style('stroke-dasharray','4 3');
+ const yW=panel(ph[1],[0,d3.max(rows,r=>r.gust_mph)],'Wind (line) and gusts (bars), mph');const bw=Math.max(2,(W-m.l-m.r)/rows.length-1);
+ svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.t)-bw/2).attr('width',bw).attr('y',r=>yW(r.gust_mph)).attr('height',r=>yW(0)-yW(r.gust_mph)).style('fill','var(--c3)').style('opacity',.35);
+ svg.append('path').datum(rows).attr('d',line(yW,'wind_mph')).style('fill','none').style('stroke','var(--c3)').style('stroke-width',2);
+ const yS=panel(ph[2],[0,Math.max(1,d3.max(rows,r=>r.snow_in))],'Snowfall per 3 h, inches');
+ svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.t)-bw/2).attr('width',bw).attr('y',r=>yS(r.snow_in)).attr('height',r=>yS(0)-yS(r.snow_in)).style('fill','var(--c4)');
+ svg.append('g').attr('transform',`translate(0,${y0-gap+2})`).call(d3.axisBottom(x).ticks(d3.utcDay.every(W<520?2:1)).tickFormat(d3.utcFormat('%a %-d')));
+ svg.append('g').selectAll('line').data(d3.utcDay.range(...x.domain())).join('line').attr('x1',x).attr('x2',x).attr('y1',12).attr('y2',y0-gap).style('stroke','var(--line)');
+ const rule=svg.append('line').attr('y1',12).attr('y2',y0-gap).style('stroke','var(--mute)').style('opacity',0);
+ const tip=d3.select(host).append('div').attr('class','tip'),f=d3.utcFormat('%a %-I %p');
+ svg.on('pointermove',e=>{const [mx]=d3.pointer(e),r=rows[d3.minIndex(rows,q=>Math.abs(x(q.t)-mx))];rule.attr('x1',x(r.t)).attr('x2',x(r.t)).style('opacity',.5);
+  tip.style('opacity',1).style('left',Math.min(W-190,x(r.t)+8)+'px').style('top','24px').text('');
+  [f(r.t),`Temp ${r.temp_f}°F, chill ${r.wind_chill_f}°F`,`Wind ${r.wind_mph} G${r.gust_mph} mph from ${r.wind_dir_deg??'—'}°`,`Snow ${r.snow_in} in · precip ${r.precip_pct}% · sky ${r.sky_pct??'—'}%`].forEach((s,i)=>tip.append('div').style('font-weight',i?400:600).text(s))});
+ svg.on('pointerleave',()=>{rule.style('opacity',0);tip.style('opacity',0)});
+}
+
+function periods(ps){const h=$('periods');if(!ps){fail('periods','the period forecast');return}
+ ps.forEach(p=>{const snow=(p.detail.match(/New snow[^.]*\./)||[''])[0];
+  h.append(el('div',{className:'per',title:p.detail},[el('b',{textContent:p.period}),el('div',{className:'t',textContent:p.temp_f+'°'}),el('div',{textContent:p.forecast}),el('div',{className:'m',textContent:`${p.wind} · ${p.precip_pct}% precip`}),el('div',{className:'m',textContent:snow,style:'margin-top:6px;font-size:12px'})]))})}
+
+function depth(rows){const host=$('depthchart');host.replaceChildren();rows=rows.filter(r=>r.depth_in!=null).map(r=>({...r,t:P(r.time)}));if(!rows.length)return;
+ const G=d3.group(rows,r=>r.station),W=host.clientWidth,H=240,m={l:30,r:118,t:10,b:24};
+ const x=d3.scaleUtc().domain(d3.extent(rows,r=>r.t)).range([m.l,W-m.r]),y=d3.scaleLinear().domain([d3.min(rows,r=>r.depth_in)-2,d3.max(rows,r=>r.depth_in)+2]).nice().range([H-m.b,m.t]);
+ const svg=d3.select(host).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Snow depth at SNOTEL sites over the past week');
+ svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r))).call(a=>{a.select('.domain').remove();a.selectAll('line').style('stroke','var(--line)')});
+ svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(d3.utcDay.every(2)).tickFormat(d3.utcFormat('%b %-d')));
+ const cols=['var(--c1)','var(--c2)','var(--c3)','#c2410c','var(--c4)'];let i=0;const ends=[];
+ for(const [n,a] of G){const c=cols[i++%cols.length];svg.append('path').datum(a).attr('d',d3.line().x(r=>x(r.t)).y(r=>y(r.depth_in))).style('fill','none').style('stroke',c).style('stroke-width',2);ends.push({n,y:y(a.at(-1).depth_in),c})}
+ ends.sort((a,c)=>a.y-c.y).forEach((e,j,arr)=>{if(j&&e.y-arr[j-1].y<12)e.y=arr[j-1].y+12;svg.append('text').attr('x',W-m.r+6).attr('y',e.y+4).style('fill',e.c).text(e.n)})}
+}
+</script>
+</body>
+</html>
