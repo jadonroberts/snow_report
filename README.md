@@ -22,7 +22,8 @@ This fetches every source and writes:
 A source that fails is recorded in `data.json` under `errors` and flagged on the page and in the post. Old numbers are never reused.
 
 ## Daily refresh
-A Claude scheduled task runs at 5:45 AM Mountain time: it runs `uv run snow-report`, commits `docs/data.json`, pushes to `main` and posts the Slack message.
+- **GitHub Actions** (`.github/workflows/daily.yml`) runs at about 5:25 AM Mountain time: it runs `uv run snow-report` and commits `docs/data.json`, which republishes the page. It can also be started by hand from the Actions tab.
+- **A Claude scheduled task** runs at 5:45 AM: it builds the same data, posts the Slack message and refreshes a private Claude dashboard.
 
 ## GitHub Pages
 Settings → Pages → Deploy from a branch → `main` / `docs`.

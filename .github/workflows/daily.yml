@@ -1,0 +1,31 @@
+name: Daily conditions update
+
+on:
+  schedule:
+    - cron: "25 12 * * *"   # 5:25 AM MST (6:25 AM MDT); GitHub may start it a few minutes late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build docs/data.json
+        run: uv run snow-report
+      - name: Commit and push
+        run: |
+          git config user.name "Snow report bot"
+          git config user.email "noreply@anthropic.com"
+          git add docs/data.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Daily update $(TZ=America/Denver date +%F)"
+          git push
